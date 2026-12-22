@@ -89,3 +89,23 @@ chmod +x ~/.local/bin/start-pi-point-kiosk
 
 Add to ~/.config/labwc/autostart
 /home/regdon/.local/bin/start-pi-point-kiosk &
+
+## Physical shutdown button (Raspberry Pi 4)
+
+Use a momentary, normally-open push button between physical header pin 11
+(BCM GPIO17) and physical pin 14 (GND). GPIO17 is separate from the listed I2C
+and touchscreen connections. The GPIO's internal pull-up is enabled, so no
+external resistor is needed.
+
+Add this line to `/boot/firmware/config.txt` (use `/boot/config.txt` on older
+Raspberry Pi OS releases):
+
+    dtoverlay=gpio-shutdown,gpio_pin=17,active_low=1,gpio_pull=up
+
+Save the file and reboot. Pressing the button requests a normal system
+shutdown through the kernel's `gpio-shutdown` overlay and systemd; no Python
+script or additional service is needed.
+
+This button shuts the Pi down but will not power it back on. With GPIO3
+(physical pin 5) already used for I2C, use the power supply's switch or a
+power-management HAT to turn the Pi back on after shutdown.
