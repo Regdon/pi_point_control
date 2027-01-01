@@ -137,6 +137,24 @@ class Point_Engine:
                 else:
                     draw_scripts.append(value)
 
+        locked_by = self._locked_by()
+        for point in self.node_list:
+            if isinstance(point, Node_Point):
+                draw_scripts.append({
+                    "type": "point",
+                    "id": point.id,
+                    "x": point.GetGridX(),
+                    "y": point.GetGridY(),
+                    "turnout": point.point_state == static.POINT_STATE_TURNOUT,
+                    "locked": point.locked == 1,
+                    "locked_by": locked_by.get(point.id),
+                })
+
+        draw_scripts.append({
+            "type": "hardware",
+            "connected": getattr(self._i2c, "bus", None) is not None,
+        })
+
         for route in self.route_list:
             draw_scripts.append(route.GetDrawScript())
 
@@ -226,16 +244,42 @@ class Point_Engine:
             point for point in self.node_list
             if isinstance(point, Node_Point)
         ]
+        # Toggles keep their points locked even when off, so those locks must
+        # not block a reset. Switching the toggle off restores its points.
+        toggle_point_ids = {
+            point_id for toggle in self.toggle_list
+            for point_id in toggle.point_ids
+        }
         locked_point_ids = [
-            point.id for point in points if point.locked == 1
+            point.id for point in points
+            if point.locked == 1 and point.id not in toggle_point_ids
         ]
         if locked_point_ids:
             return False, locked_point_ids
 
+        for toggle in self.toggle_list:
+            toggle.SetOff()
+        self._apply_toggle_route_colours()
         for point in points:
-            point.SetPointState(point.point_default_state)
+            if point.id not in toggle_point_ids:
+                point.SetPointState(point.point_default_state)
 
         return True, []
+
+    def ReleaseAllRoutes(self):
+        """Unlock every set route; points stay where they are."""
+        return sum(route.Release() for route in self.route_list)
+
+    def _locked_by(self):
+        owners = {}
+        for route in self.route_list:
+            if route.route_set == 1:
+                for point_id in route.route:
+                    owners[point_id] = route.id
+        for toggle in self.toggle_list:
+            for point_id in toggle.point_ids:
+                owners[point_id] = toggle.id
+        return owners
 
     def LoadRoutes(self):
         if self._route_data is None:

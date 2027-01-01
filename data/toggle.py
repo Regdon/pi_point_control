@@ -73,6 +73,11 @@ class Toggle:
         self._apply_node_colours()
         return 1
 
+    def SetOff(self):
+        self.is_on = False
+        self._apply_point_state()
+        self._apply_node_colours()
+
     def _apply_node_colours(self):
         for node_id, node in self.nodes.items():
             if self.is_on:
@@ -91,6 +96,8 @@ class Toggle:
         colour_scheme = static.ROUTE_COLOUR_SCHEMES[self.button_colour_scheme]
         return {
             "type": "toggle_button",
+            "id": self.id,
+            "status": "on" if self.is_on else "off",
             "x1": (self.button_centre_x - half_width) * static.GRID_SIZE_X + x_inset,
             "y1": (self.button_centre_y - half_height) * static.GRID_SIZE_Y + y_inset,
             "width": self.button_width * static.GRID_SIZE_X - 2 * x_inset,

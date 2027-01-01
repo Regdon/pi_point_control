@@ -60,7 +60,7 @@
         ,"points":[
              {"id":"york_facing_crossover_point_outer", "state":"Turnout"}
             ,{"id":"york_facing_crossover_point_inner", "state":"Turnout"}
-            ,{"id":"york_trailing_crossover_point_outer", "state":"Straight"}
+            ,{"id":"york_trailing_crossover_point_inner", "state":"Straight"}
             ,{"id":"york_outer_loop_turnout", "state":"Straight"}
         ]
     },
