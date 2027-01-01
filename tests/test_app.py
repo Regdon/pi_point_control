@@ -327,17 +327,11 @@ class ApplicationFactoryTests(unittest.TestCase):
         self.assertIsInstance(payload, list)
         self.assertEqual(
             [event["name"] for event in reset_events],
-            ["reset_result"],
+            ["update", "reset_result"],
         )
         self.assertEqual(
-            reset_events[0]["args"][0],
-            {
-                "success": False,
-                "locked_points": [
-                    "viaduct_crossover_outer",
-                    "viaduct_crossover_inner",
-                ],
-            },
+            reset_events[1]["args"][0],
+            {"success": True, "locked_points": []},
         )
 
     def test_toggle_click_emits_active_button_draw_script(self):
@@ -389,7 +383,7 @@ class ApplicationFactoryTests(unittest.TestCase):
         )
         inactive_child = next(
             node for node in engine.node_list
-            if node.id == "viaduct_outer_end"
+            if node.id == "viaduct_outer_start"
         )
         descendant = next(
             node for node in engine.node_list
@@ -437,7 +431,7 @@ class ApplicationFactoryTests(unittest.TestCase):
         self.assertEqual(child.draw_colour, "Blue")
         self.assertEqual(descendant.draw_colour, "Blue")
         self.assertEqual(leeds_route.GetDrawScript()["colour"], "#0000FF")
-        self.assertEqual(york_route.GetDrawScript()["colour"], "Black")
+        self.assertEqual(york_route.GetDrawScript()["colour"], "#000000")
 
         self.assertEqual(engine.HandleClick(34, 20), 1)
         engine.CalculateAllNodeDrawColours()

@@ -1,3 +1,21 @@
+# Setup
+
+From this folder:
+
+```sh
+python3 -m venv venv
+. venv/bin/activate
+pip install -r requirements.txt
+python server.py
+```
+
+Then open http://localhost:5000 (http://localhost:5001 on a Mac, because macOS
+uses port 5000 for AirPlay). Set `PORT` to use another port:
+`PORT=8080 python server.py`.
+
+Without the I2C hardware the server still runs, and the page shows
+"Screen only" to make clear that no physical points are moving.
+
 # Setup Autostart
 
 ## Script to create an executable on the PI to start the venv and run the server:
@@ -20,7 +38,7 @@ sudo nano /etc/systemd/system/pi_point.service
     After=network.target
 
     [Service]
-    ExecStart=/home/pi/code/pi_point_control/start_server.sh
+    ExecStart=/home/pi/code/pi_point_control/server_start.sh
     WorkingDirectory=/home/pi/code/pi_point_control
     Restart=always
     User=pi

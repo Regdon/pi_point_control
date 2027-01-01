@@ -1,0 +1,117 @@
+* { box-sizing: border-box; }
+
+/* Author display rules would otherwise override the hidden attribute. */
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    font: 16px/1.35 system-ui, sans-serif;
+    color: #1d2733;
+    background: #fff;
+}
+
+#stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: auto;
+}
+
+/* Auto margins centre the diagram but still let it scroll when zoomed in. */
+#canvas {
+    flex: none;
+    margin: auto;
+    touch-action: pan-x pan-y;
+}
+
+body.offline #canvas { opacity: 0.4; }
+
+#help {
+    padding: 12px 16px;
+    border-top: 1px solid #c5ced8;
+    max-height: 45vh;
+    overflow: auto;
+}
+
+#help ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 24px;
+}
+
+#help li { display: flex; align-items: center; gap: 10px; }
+#help svg { width: 24px; height: 24px; flex: none; }
+
+#info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    padding: 6px 16px;
+    border-top: 1px solid #c5ced8;
+}
+
+#status { flex: 1 1 240px; font-weight: 600; }
+#hardware { padding: 1px 8px; border-radius: 4px; background: #ffe3a3; }
+#hardware.connected { background: #cdeed4; }
+.ip { color: #55616e; font-size: 14px; }
+
+#toolbar {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+    background: #1d2733;
+}
+
+#toolbar button {
+    flex: 0 1 112px;
+    min-width: 48px;
+    min-height: 60px;
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.15;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+#toolbar button:hover { background: #33414f; }
+#toolbar button:active, #toolbar button[aria-expanded="true"] { background: #4a5b6c; }
+#toolbar button:focus-visible { outline: 3px solid #ffb000; outline-offset: -3px; }
+#toolbar button:disabled { opacity: 0.4; cursor: default; }
+
+#toolbar svg {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.divider { width: 1px; margin: 8px 4px; background: #4a5b6c; }
+
+@media (max-width: 520px) {
+    .divider { display: none; }
+    #toolbar { gap: 0; }
+    #toolbar button { font-size: 12px; padding: 6px 2px; }
+}

@@ -56,11 +56,18 @@ class Route:
                     route_point["node"].LockToState(route_point["state"])
             self.route_set = 1
         elif state == 1:
-            for route_point in self.route.values():
-                if isinstance(route_point["node"], Node_Point):
-                    route_point["node"].ClearLockedState()
-            self.route_set = 0
+            self.Release()
 
+        return 1
+
+    def Release(self):
+        """Unlock this route's points without moving them."""
+        if self.route_set == 0:
+            return 0
+        for route_point in self.route.values():
+            if isinstance(route_point["node"], Node_Point):
+                route_point["node"].ClearLockedState()
+        self.route_set = 0
         return 1
 
     def CalculateState(self):
@@ -86,6 +93,9 @@ class Route:
 
         return {
             "type": "route_button",
+            "id": self.id,
+            "status": ("available", "set", "blocked")[self.state],
+            "points": list(self.route),
             "x1": (self.button_centre_x - self.button_width / 2) * static.GRID_SIZE_X + x_inset,
             "y1": (self.button_centre_y - self.button_height / 2) * static.GRID_SIZE_Y + y_inset,
             "width": self.button_width * static.GRID_SIZE_X - 2 * x_inset,
